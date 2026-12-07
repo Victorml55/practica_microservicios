@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api-pagos
+  namespace: tienda
+  labels: { app: api-pagos }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: api-pagos }
+  template:
+    metadata:
+      labels: { app: api-pagos }
+    spec:
+      enableServiceLinks: false
+      containers:
+        - name: api-pagos
+          image: tienda-microservicios-api-pagos:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8007
+          envFrom:
+            - configMapRef: { name: tienda-config }
+            - secretRef: { name: tienda-secrets }
+          readinessProbe:
+            httpGet: { path: /health, port: 8007 }
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: { path: /health, port: 8007 }
+            initialDelaySeconds: 40
+            periodSeconds: 15
+          resources:
+            requests: { cpu: 50m, memory: 64Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: api-pagos
+  namespace: tienda
+spec:
+  type: NodePort
+  selector: { app: api-pagos }
+  ports:
+    - port: 8007
+      targetPort: 8007
+      nodePort: 30007

@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: tienda-config
+  namespace: tienda
+data:
+  CORS_ORIGIN: "http://localhost:4200"
+  PRODUCTOS_URL: "http://api-productos:8002"
+  INVENTARIO_URL: "http://api-inventario:8004"
+  CARRITO_URL: "http://api-carrito:8005"
+  ENVIOS_URL: "http://api-envios:8003"
+  PEDIDOS_URL: "http://api-pedidos:8006"
+  DB_HOST: "postgres"
+  DB_PORT: "5432"
+  DB_NAME: "pedidos_db"
+  DB_URL: "jdbc:postgresql://postgres:5432/pagos_db"
+  MONGO_DB: "resenas_db"

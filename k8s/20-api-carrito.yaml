@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api-carrito
+  namespace: tienda
+  labels: { app: api-carrito }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: api-carrito }
+  template:
+    metadata:
+      labels: { app: api-carrito }
+    spec:
+      enableServiceLinks: false
+      containers:
+        - name: api-carrito
+          image: tienda-microservicios-api-carrito:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8005
+          envFrom:
+            - configMapRef: { name: tienda-config }
+            - secretRef: { name: tienda-secrets }
+          readinessProbe:
+            httpGet: { path: /health, port: 8005 }
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: { path: /health, port: 8005 }
+            initialDelaySeconds: 40
+            periodSeconds: 15
+          resources:
+            requests: { cpu: 50m, memory: 64Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: api-carrito
+  namespace: tienda
+spec:
+  type: NodePort
+  selector: { app: api-carrito }
+  ports:
+    - port: 8005
+      targetPort: 8005
+      nodePort: 30005
